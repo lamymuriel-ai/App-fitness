@@ -130,10 +130,13 @@ function SeanceActiveInner() {
     )
   }
 
-  async function majReps(iEx: number, iSet: number, valeur: number) {
+  // Une case par série : on coche simplement quand la série prévue (ex: 15 reps) est faite,
+  // sans avoir à ressaisir le nombre de répétitions à chaque fois.
+  async function toggleSet(iEx: number, iSet: number) {
     const copie = structuredClone(log)
-    const reps = Number.isFinite(valeur) && valeur > 0 ? valeur : undefined
-    copie.exercices[iEx].sets[iSet] = { fait: reps !== undefined, reps }
+    const ex = template.exercices[iEx]
+    const faitMaintenant = !copie.exercices[iEx].sets[iSet].fait
+    copie.exercices[iEx].sets[iSet] = faitMaintenant ? { fait: true, reps: ex.repsMax } : { fait: false }
     setLog(copie)
     await enregistrerSeanceLog(copie)
   }
@@ -347,25 +350,26 @@ function SeanceActiveInner() {
                     />
                   ) : (
                     exLog?.sets.map((set, iSet) => (
-                      <input
+                      <button
                         key={iSet}
-                        type="number"
-                        value={set.reps ?? ''}
-                        onChange={(e) => majReps(iEx, iSet, Number(e.target.value))}
-                        onFocus={(e) => e.target.select()}
-                        placeholder={cibleReps}
-                        title={`Répétitions faites, série ${iSet + 1}`}
+                        type="button"
+                        onClick={() => toggleSet(iEx, iSet)}
+                        aria-pressed={set.fait}
+                        title={`Série ${iSet + 1}${set.fait ? ' — faite' : ''}`}
                         style={{
                           flex: 1,
                           minWidth: 0,
                           textAlign: 'center',
-                          padding: '8px 4px',
+                          padding: '10px 4px',
                           borderRadius: 10,
                           border: `2px solid ${set.fait ? 'var(--success)' : 'var(--border)'}`,
                           background: set.fait ? '#eafaf0' : '#fff',
                           fontWeight: 700,
+                          fontSize: '0.95rem',
                         }}
-                      />
+                      >
+                        {set.fait ? '✓' : iSet + 1}
+                      </button>
                     ))
                   )}
                 </div>
