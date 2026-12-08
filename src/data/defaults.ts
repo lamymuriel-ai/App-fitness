@@ -170,46 +170,40 @@ export const SEANCES_TEMPLATES: SeanceTemplate[] = [
   },
   {
     id: 'C',
-    nom: 'Séance C — Maison (poids du corps)',
+    nom: 'Séance C — Maison (circuit brûle-graisse)',
     lieu: 'maison',
     moment: 'Soir',
-    // Jambes d'abord (squats puis fentes, pendant que l'équilibre et la fraîcheur sont là),
-    // puis le haut du corps (pompes), puis dos/gainage ensemble (superman prépare le bas du
-    // dos avant la planche), et mountain climbers en finisher cardio — pas besoin d'être
-    // fraîche pour ce mouvement répétitif, et ça termine la séance sur un pic cardio. Pas de
-    // souci d'échauffement ici : poids du corps uniquement, et squats/fentes en ouverture
-    // sont eux-mêmes des mouvements de mise en route classiques, même démarrés à froid.
+    // Circuit à 4 tours (pas 4 séries d'affilée par exercice) : on enchaîne les 5 exercices
+    // une fois, puis on recommence 4 fois au total. Squats en ouverture (mouvement de mise
+    // en route classique même à froid), pompes et fentes ensuite, burpees avant la fin (le
+    // plus exigeant, une fois déjà en rythme), gainage toujours en dernier pour ne pas fatiguer
+    // la sangle abdominale avant les autres mouvements.
     exercices: [
-      { nom: 'Squats', series: 3, repsMin: 15, repsMax: 20, poidsDuCorps: true,
+      { nom: 'Squats', series: 4, repsMin: 15, repsMax: 15, poidsDuCorps: true,
         description: "Pieds largeur épaules, descends comme pour t'asseoir sur une chaise, dos droit, genoux qui suivent la direction des pieds, puis remonte.",
         alternative: 'Squat assis-debout sur une chaise (plus facile) ou squat sauté (plus dur).',
         muscles: 'Quadriceps, fessiers et ischio-jambiers — tout le bas du corps en un seul mouvement.',
-        interet: "L'exercice le plus complet pour les jambes à la maison, sans matériel : renforce la force fonctionnelle (s'asseoir, se relever, monter des escaliers)." },
-      { nom: 'Fentes alternées', series: 3, repsMin: 15, repsMax: 20, poidsDuCorps: true, note: 'par jambe',
-        description: "Un grand pas en avant, descends jusqu'à ce que les deux genoux soient à ~90°, genou arrière proche du sol sans le toucher, puis reviens et alterne les jambes.",
-        alternative: 'Fentes statiques sur place (plus facile, moins d\'équilibre nécessaire) si les fentes en mouvement sont instables.',
-        muscles: 'Quadriceps et fessiers, avec un vrai travail d\'équilibre en plus.',
-        interet: "Renforce chaque jambe individuellement (corrige les déséquilibres gauche/droite) tout en travaillant la stabilité, utile pour la marche et la montée d'escaliers." },
-      { nom: 'Pompes (genoux si besoin)', series: 3, repsMin: 15, repsMax: 20, poidsDuCorps: true,
+        interet: "Ouvre le circuit sur un mouvement complet et sans risque à froid, qui sert aussi de mise en route pour les jambes avant les fentes et les burpees." },
+      { nom: 'Pompes (genoux si besoin)', series: 4, repsMin: 10, repsMax: 10, poidsDuCorps: true,
         description: "Mains un peu plus larges que les épaules, corps aligné, descends en pliant les coudes jusqu'à presque toucher le sol, puis pousse pour remonter.",
         alternative: 'Pompes mains sur une chaise/le canapé (plus facile) ou pompes déclinées, pieds surélevés (plus dur).',
         muscles: 'Pectoraux, triceps et épaules, avec les abdos qui gainent le corps.',
-        interet: "Équivalent du développé couché sans matériel — développe la force de poussée du haut du corps en sollicitant aussi le gainage pour garder le corps aligné." },
-      { nom: 'Superman (dos)', series: 3, repsMin: 15, repsMax: 20, poidsDuCorps: true,
-        description: "Allongée sur le ventre, bras tendus devant toi. Lève simultanément bras et jambes en contractant le bas du dos, tiens une seconde, puis redescends.",
-        alternative: 'Superman avec seulement les bras (ou seulement les jambes) qui se lèvent, en alternance, si la version complète est trop intense.',
-        muscles: 'Lombaires (bas du dos) et fessiers.',
-        interet: "Renforce le bas du dos dans le sens opposé des abdos — essentiel pour une posture équilibrée et pour protéger le dos au quotidien." },
-      { nom: 'Gainage — planche', series: 3, repsMin: 30, repsMax: 45, poidsDuCorps: true, note: 'en secondes',
+        interet: "Seul exercice du haut du corps du circuit — équilibre les jambes et le cardio avec un vrai travail de poussée." },
+      { nom: 'Fentes alternées', series: 4, repsMin: 12, repsMax: 12, poidsDuCorps: true, note: 'par jambe',
+        description: "Un grand pas en avant, descends jusqu'à ce que les deux genoux soient à ~90°, genou arrière proche du sol sans le toucher, puis reviens et alterne les jambes.",
+        alternative: 'Fentes statiques sur place (plus facile, moins d\'équilibre nécessaire) si les fentes en mouvement sont instables.',
+        muscles: 'Quadriceps et fessiers, avec un vrai travail d\'équilibre en plus.',
+        interet: "Reprend le travail des jambes amorcé par les squats, en ciblant chaque côté individuellement avant l'effort plus cardio des burpees." },
+      { nom: 'Burpees', series: 4, repsMin: 8, repsMax: 8, poidsDuCorps: true,
+        description: "Depuis debout, pose les mains au sol, envoie les pieds en arrière en position de planche, fais une pompe (ou pas si trop dur), ramène les pieds vers les mains, puis saute en levant les bras.",
+        alternative: "Version sans saut final (remonte simplement debout) et sans pompe si l'enchaînement complet est trop intense.",
+        muscles: 'Jambes, pectoraux, épaules et abdos — tout le corps, avec un vrai pic cardio.',
+        interet: "Le mouvement le plus intense du circuit, placé une fois le corps déjà chaud — fait grimper le rythme cardiaque et maximise la dépense calorique du tour." },
+      { nom: 'Gainage — planche', series: 4, repsMin: 30, repsMax: 30, poidsDuCorps: true, note: 'en secondes',
         description: "Appui sur les avant-bras et les pointes de pieds, corps aligné (pas de dos creusé ni de fesses trop hautes). Tiens la position le temps indiqué.",
         alternative: 'Planche sur les genoux (plus facile) si la position complète est trop dure.',
         muscles: 'Abdominaux profonds (transverse), lombaires et épaules (muscles stabilisateurs).',
-        interet: "Renforce la sangle abdominale en profondeur et protège le bas du dos — la base de la stabilité du tronc pour tous les autres exercices." },
-      { nom: 'Mountain climbers', series: 3, repsMin: 20, repsMax: 20, poidsDuCorps: true,
-        description: "Position de planche haute (mains au sol, bras tendus), ramène rapidement un genou vers la poitrine puis l'autre, comme une course sur place à l'horizontale.",
-        alternative: 'Mountain climbers lents (un genou à la fois, sans rythme rapide) si la version rapide essouffle trop vite.',
-        muscles: 'Abdominaux et épaules en gainage, avec un travail cardio en plus.',
-        interet: "Combine renforcement du tronc et travail cardio — fait monter le rythme cardiaque tout en sollicitant les abdos, pour brûler plus de calories pendant la séance." },
+        interet: "Clôture chaque tour sur un retour au calme pour la sangle abdominale, après l'intensité des burpees, avant de reprendre un nouveau tour." },
     ],
   },
 ]
