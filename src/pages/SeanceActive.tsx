@@ -208,9 +208,16 @@ function SeanceActiveInner() {
   }
 
   function terminerSeance() {
+    if (!template) return
     // Si la séance est déjà terminée, on garde une mise à jour directe (pas besoin de
     // redemander le ressenti d'exercices déjà notés la première fois).
     if (log.termineeA) {
+      finaliserSeance()
+      return
+    }
+    // Pas de bilan de difficulté pour un circuit : poids du corps uniquement, pas de poids à
+    // ajuster d'une séance à l'autre — la question n'aurait pas d'utilité ici.
+    if (template.estCircuit) {
       finaliserSeance()
       return
     }
