@@ -210,13 +210,13 @@ export const SEANCES_TEMPLATES: SeanceTemplate[] = [
 
 // Programme hebdomadaire indicatif : jours où chaque séance est prévue.
 // 0 = dimanche ... 6 = samedi
-// Lundi et samedi en salle (séances A et B). Le mercredi n'a plus de séance de muscu
-// fixe, remplacé par la boxe le jeudi (voir ACTIVITES_RECURRENTES ci-dessous).
+// Lundi et samedi en salle (séances A et B), mercredi à la maison (circuit brûle-graisse,
+// séance C). Jeudi : boxe, pas une séance de muscu (voir ACTIVITES_RECURRENTES ci-dessous).
 export const PLANNING_SEMAINE: Record<number, 'A' | 'B' | 'C' | null> = {
   0: null,
   1: 'A',
   2: null,
-  3: null,
+  3: 'C',
   4: null,
   5: null,
   6: 'B',
@@ -244,8 +244,8 @@ export const NB_SEANCES_PAR_SEMAINE =
   Object.values(PLANNING_SEMAINE).filter(Boolean).length +
   Object.values(ACTIVITES_RECURRENTES).filter(Boolean).length
 
-// Modèles de séance de muscu réellement programmés cette semaine (ex. exclut une séance
-// retirée du planning comme la C, même si son contenu reste disponible pour l'historique).
+// Modèles de séance de muscu réellement programmés cette semaine (exclurait une séance
+// retirée du planning, même si son contenu reste disponible pour l'historique).
 const IDS_SEANCES_PLANIFIEES = new Set(Object.values(PLANNING_SEMAINE).filter(Boolean))
 export const SEANCES_TEMPLATES_PLANIFIEES = SEANCES_TEMPLATES.filter((s) => IDS_SEANCES_PLANIFIEES.has(s.id))
 
