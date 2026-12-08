@@ -114,6 +114,8 @@ export interface SeanceTemplate {
   lieu: 'salle' | 'maison'
   moment: string
   exercices: ExerciceTemplate[]
+  /** Circuit (on enchaîne tous les exercices puis on répète) plutôt que toutes les séries d'un exercice à la suite. */
+  estCircuit?: boolean
 }
 
 export interface SetLog {

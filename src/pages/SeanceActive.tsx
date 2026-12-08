@@ -130,6 +130,20 @@ function SeanceActiveInner() {
     )
   }
 
+  // Pour un circuit (ex. séance C) : une seule ligne de cases "tour" en bas, qui coche d'un
+  // coup la série correspondante de TOUS les exercices — pas la peine de cocher chaque
+  // exercice séparément puisqu'ils sont faits ensemble, tour après tour.
+  async function toggleTour(iTour: number, repsParExercice: number[]) {
+    const copie = structuredClone(log)
+    const dejaFait = copie.exercices.every((e) => e.sets[iTour]?.fait)
+    const faitMaintenant = !dejaFait
+    copie.exercices.forEach((exLog, iEx) => {
+      exLog.sets[iTour] = faitMaintenant ? { fait: true, reps: repsParExercice[iEx] } : { fait: false }
+    })
+    setLog(copie)
+    await enregistrerSeanceLog(copie)
+  }
+
   // Une case par série : on coche simplement quand la série prévue (ex: 15 reps) est faite,
   // sans avoir à ressaisir le nombre de répétitions à chaque fois.
   async function toggleSet(iEx: number, iSet: number, repsCible: number) {
@@ -213,8 +227,9 @@ function SeanceActiveInner() {
       <button className="btn-ghost btn" onClick={() => navigate(-1)}>← Retour</button>
       <h1>{template.nom}</h1>
       <p className="muted">
-        On fait toutes les séries d'un exercice à la suite (avec repos entre chaque série), puis
-        on passe au suivant — ce n'est pas un circuit.
+        {template.estCircuit
+          ? "On enchaîne les exercices à la suite, c'est un tour. Coche le tour une fois tous les exercices faits, puis recommence."
+          : "On fait toutes les séries d'un exercice à la suite (avec repos entre chaque série), puis on passe au suivant — ce n'est pas un circuit."}
       </p>
       {template.lieu === 'salle' && (
         <p className="small muted" style={{ marginTop: -8 }}>
@@ -327,54 +342,89 @@ function SeanceActiveInner() {
                     />
                   )}
                 </div>
-                <div style={{ display: 'flex', gap: 6, marginTop: 8 }}>
-                  {ex.note === 'en secondes' ? (
-                    <input
-                      type="number"
-                      value={exLog?.sets[0]?.reps ?? ''}
-                      onChange={(e) => majRepsGroupe(iEx, Number(e.target.value))}
-                      onFocus={(e) => e.target.select()}
-                      placeholder={cibleReps}
-                      title={`Temps tenu (secondes) — remplit les ${ex.series} séries d'un coup`}
-                      style={{
-                        flex: 1,
-                        minWidth: 0,
-                        textAlign: 'center',
-                        padding: '8px 4px',
-                        borderRadius: 10,
-                        border: `2px solid ${exLog?.sets.every((s) => s.fait) ? 'var(--success)' : 'var(--border)'}`,
-                        background: exLog?.sets.every((s) => s.fait) ? '#eafaf0' : '#fff',
-                        fontWeight: 700,
-                      }}
-                    />
-                  ) : (
-                    exLog?.sets.map((set, iSet) => (
-                      <button
-                        key={iSet}
-                        type="button"
-                        onClick={() => toggleSet(iEx, iSet, ex.repsMax)}
-                        aria-pressed={set.fait}
-                        title={`Série ${iSet + 1}${set.fait ? ' — faite' : ''}`}
+                {!template.estCircuit && (
+                  <div style={{ display: 'flex', gap: 6, marginTop: 8 }}>
+                    {ex.note === 'en secondes' ? (
+                      <input
+                        type="number"
+                        value={exLog?.sets[0]?.reps ?? ''}
+                        onChange={(e) => majRepsGroupe(iEx, Number(e.target.value))}
+                        onFocus={(e) => e.target.select()}
+                        placeholder={cibleReps}
+                        title={`Temps tenu (secondes) — remplit les ${ex.series} séries d'un coup`}
                         style={{
                           flex: 1,
                           minWidth: 0,
                           textAlign: 'center',
-                          padding: '10px 4px',
+                          padding: '8px 4px',
                           borderRadius: 10,
-                          border: `2px solid ${set.fait ? 'var(--success)' : 'var(--border)'}`,
-                          background: set.fait ? '#eafaf0' : '#fff',
+                          border: `2px solid ${exLog?.sets.every((s) => s.fait) ? 'var(--success)' : 'var(--border)'}`,
+                          background: exLog?.sets.every((s) => s.fait) ? '#eafaf0' : '#fff',
                           fontWeight: 700,
-                          fontSize: '0.95rem',
                         }}
-                      >
-                        {set.fait ? '✓' : iSet + 1}
-                      </button>
-                    ))
-                  )}
-                </div>
+                      />
+                    ) : (
+                      exLog?.sets.map((set, iSet) => (
+                        <button
+                          key={iSet}
+                          type="button"
+                          onClick={() => toggleSet(iEx, iSet, ex.repsMax)}
+                          aria-pressed={set.fait}
+                          title={`Série ${iSet + 1}${set.fait ? ' — faite' : ''}`}
+                          style={{
+                            flex: 1,
+                            minWidth: 0,
+                            textAlign: 'center',
+                            padding: '10px 4px',
+                            borderRadius: 10,
+                            border: `2px solid ${set.fait ? 'var(--success)' : 'var(--border)'}`,
+                            background: set.fait ? '#eafaf0' : '#fff',
+                            fontWeight: 700,
+                            fontSize: '0.95rem',
+                          }}
+                        >
+                          {set.fait ? '✓' : iSet + 1}
+                        </button>
+                      ))
+                    )}
+                  </div>
+                )}
               </div>
             )
           })}
+
+          {template.estCircuit && (
+            <div className="card" style={{ padding: 12, marginBottom: 8 }}>
+              <h3 style={{ fontSize: '0.95rem', marginBottom: 8 }}>Tours effectués</h3>
+              <div style={{ display: 'flex', gap: 6 }}>
+                {Array.from({ length: template.exercices[0]?.series ?? 0 }, (_, iTour) => {
+                  const tourFait = log.exercices.every((e) => e.sets[iTour]?.fait)
+                  return (
+                    <button
+                      key={iTour}
+                      type="button"
+                      onClick={() => toggleTour(iTour, template.exercices.map((e) => e.repsMax))}
+                      aria-pressed={tourFait}
+                      title={`Tour ${iTour + 1}${tourFait ? ' — fait' : ''}`}
+                      style={{
+                        flex: 1,
+                        minWidth: 0,
+                        textAlign: 'center',
+                        padding: '10px 4px',
+                        borderRadius: 10,
+                        border: `2px solid ${tourFait ? 'var(--success)' : 'var(--border)'}`,
+                        background: tourFait ? '#eafaf0' : '#fff',
+                        fontWeight: 700,
+                        fontSize: '0.95rem',
+                      }}
+                    >
+                      {tourFait ? '✓' : iTour + 1}
+                    </button>
+                  )
+                })}
+              </div>
+            </div>
+          )}
 
           <button className="btn btn-primary mt-8" onClick={terminerSeance}>
             {seanceEstReussie(log) ? '✓ Séance terminée — mettre à jour' : 'Terminer la séance'}

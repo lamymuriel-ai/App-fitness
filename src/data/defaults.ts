@@ -173,6 +173,7 @@ export const SEANCES_TEMPLATES: SeanceTemplate[] = [
     nom: 'Séance C — Maison (circuit brûle-graisse)',
     lieu: 'maison',
     moment: 'Soir',
+    estCircuit: true,
     // Circuit à 4 tours (pas 4 séries d'affilée par exercice) : on enchaîne les 5 exercices
     // une fois, puis on recommence 4 fois au total. Squats en ouverture (mouvement de mise
     // en route classique même à froid), pompes et fentes ensuite, burpees avant la fin (le
