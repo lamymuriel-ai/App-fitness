@@ -132,11 +132,10 @@ function SeanceActiveInner() {
 
   // Une case par série : on coche simplement quand la série prévue (ex: 15 reps) est faite,
   // sans avoir à ressaisir le nombre de répétitions à chaque fois.
-  async function toggleSet(iEx: number, iSet: number) {
+  async function toggleSet(iEx: number, iSet: number, repsCible: number) {
     const copie = structuredClone(log)
-    const ex = template.exercices[iEx]
     const faitMaintenant = !copie.exercices[iEx].sets[iSet].fait
-    copie.exercices[iEx].sets[iSet] = faitMaintenant ? { fait: true, reps: ex.repsMax } : { fait: false }
+    copie.exercices[iEx].sets[iSet] = faitMaintenant ? { fait: true, reps: repsCible } : { fait: false }
     setLog(copie)
     await enregistrerSeanceLog(copie)
   }
@@ -353,7 +352,7 @@ function SeanceActiveInner() {
                       <button
                         key={iSet}
                         type="button"
-                        onClick={() => toggleSet(iEx, iSet)}
+                        onClick={() => toggleSet(iEx, iSet, ex.repsMax)}
                         aria-pressed={set.fait}
                         title={`Série ${iSet + 1}${set.fait ? ' — faite' : ''}`}
                         style={{
