@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { useParams, useNavigate, useSearchParams } from 'react-router-dom'
 import { useAppData } from '../context/AppDataContext'
 import { SEANCES_TEMPLATES } from '../data/defaults'
@@ -120,6 +120,19 @@ function SeanceActiveInner() {
     if (!precedente || !precedente.exercices.some((e) => e.difficulte)) return null
     return precedente
   }, [seancesLog, template, log.id])
+
+  const [ajusteAutomatiquement, setAjusteAutomatiquement] = useState(false)
+
+  // Dès l'ouverture d'une séance pas encore commencée cette semaine, on applique directement
+  // l'ajustement de poids de la dernière séance notée — plutôt que de dépendre d'un bouton
+  // qu'on peut facilement oublier (ou ne pas penser utile si on se dit "dur" = "déjà à ma
+  // limite", alors que réussir ses reps même difficilement est justement le signal à suivre).
+  useEffect(() => {
+    if (logExistant || !seancePrecedenteNotee) return
+    recalculerPoids()
+    setAjusteAutomatiquement(true)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
 
   if (!template) {
     return (
@@ -279,7 +292,12 @@ function SeanceActiveInner() {
         </div>
       </div>
 
-      {seancePrecedenteNotee && !log.termineeA && !etapeBilan && (
+      {ajusteAutomatiquement && !log.termineeA && !etapeBilan && (
+        <p className="small muted" style={{ marginTop: -4 }}>
+          ⚡ Poids mis à jour automatiquement selon ta dernière séance.
+        </p>
+      )}
+      {!ajusteAutomatiquement && seancePrecedenteNotee && !log.termineeA && !etapeBilan && (
         <button className="btn btn-outline" onClick={recalculerPoids}>
           🔄 Recalculer les poids selon la dernière séance
         </button>
