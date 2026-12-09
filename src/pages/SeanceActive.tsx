@@ -179,9 +179,12 @@ function SeanceActiveInner() {
     for (const exLog of copie.exercices) {
       const exPrecedent = seancePrecedenteNotee.exercices.find((e) => e.nom === exLog.nom)
       if (!exPrecedent?.difficulte || exPrecedent.poidsUtilise_kg === undefined) continue
-      if (exPrecedent.difficulte === 'dur') exLog.poidsUtilise_kg = Math.max(0, exPrecedent.poidsUtilise_kg - AJUSTEMENT_KG)
-      else if (exPrecedent.difficulte === 'facile') exLog.poidsUtilise_kg = exPrecedent.poidsUtilise_kg + AJUSTEMENT_KG
-      else exLog.poidsUtilise_kg = exPrecedent.poidsUtilise_kg
+      // Les reps prévues ont été faites dans tous les cas (sinon l'exercice n'aurait pas été
+      // noté) : "dur" ne doit donc jamais faire baisser le poids, juste consolider une séance
+      // de plus au même poids. "Normal" (reps faites sans galérer) est déjà le signal pour
+      // progresser, pas la peine d'attendre "facile" qui n'arrive presque jamais en vrai effort.
+      if (exPrecedent.difficulte === 'dur') exLog.poidsUtilise_kg = exPrecedent.poidsUtilise_kg
+      else exLog.poidsUtilise_kg = exPrecedent.poidsUtilise_kg + AJUSTEMENT_KG
     }
     setLog(copie)
     await enregistrerSeanceLog(copie)
