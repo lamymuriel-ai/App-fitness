@@ -124,13 +124,11 @@ function SeanceActiveInner() {
   const [ajusteAutomatiquement, setAjusteAutomatiquement] = useState(false)
 
   // Dès l'ouverture d'une séance pas encore commencée cette semaine, on applique directement
-  // l'ajustement de poids de la dernière séance notée — plutôt que de dépendre d'un bouton
-  // qu'on peut facilement oublier (ou ne pas penser utile si on se dit "dur" = "déjà à ma
-  // limite", alors que réussir ses reps même difficilement est justement le signal à suivre).
+  // l'augmentation de poids si la dernière séance était notée "facile" — pas la peine d'un
+  // bouton à penser à cliquer pour ce cas-là. Rien ne bouge sinon (poids stable par défaut).
   useEffect(() => {
     if (logExistant || !seancePrecedenteNotee) return
-    recalculerPoids()
-    setAjusteAutomatiquement(true)
+    recalculerPoids().then((modifie) => setAjusteAutomatiquement(modifie))
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
@@ -186,19 +184,22 @@ function SeanceActiveInner() {
     if (poids !== undefined) await definirPoidsExercice(copie.exercices[iEx].nom, poids)
   }
 
+  // Le poids ne bouge jamais tout seul par défaut : "dur" ou "normal" veut dire que c'est la
+  // bonne charge pour l'instant (quitte à ce que ça demande un vrai effort), pas qu'il faut en
+  // ajouter — une charge difficile mais réussie n'est pas forcément un signal de progression
+  // possible, ça peut rester la limite confortable du moment. On augmente uniquement quand
+  // c'était noté "facile" : c'est elle qui décide quand elle se sent prête à monter.
   async function recalculerPoids() {
-    if (!seancePrecedenteNotee) return
+    if (!seancePrecedenteNotee) return false
     const copie = structuredClone(log)
+    let modifie = false
     for (const exLog of copie.exercices) {
       const exPrecedent = seancePrecedenteNotee.exercices.find((e) => e.nom === exLog.nom)
-      if (!exPrecedent?.difficulte || exPrecedent.poidsUtilise_kg === undefined) continue
-      // Les reps prévues ont été faites dans tous les cas (sinon l'exercice n'aurait pas été
-      // noté) : "dur" ne doit donc jamais faire baisser le poids, juste consolider une séance
-      // de plus au même poids. "Normal" (reps faites sans galérer) est déjà le signal pour
-      // progresser, pas la peine d'attendre "facile" qui n'arrive presque jamais en vrai effort.
-      if (exPrecedent.difficulte === 'dur') exLog.poidsUtilise_kg = exPrecedent.poidsUtilise_kg
-      else exLog.poidsUtilise_kg = exPrecedent.poidsUtilise_kg + AJUSTEMENT_KG
+      if (exPrecedent?.difficulte !== 'facile' || exPrecedent.poidsUtilise_kg === undefined) continue
+      exLog.poidsUtilise_kg = exPrecedent.poidsUtilise_kg + AJUSTEMENT_KG
+      modifie = true
     }
+    if (!modifie) return false
     setLog(copie)
     await enregistrerSeanceLog(copie)
     await Promise.all(
@@ -206,6 +207,7 @@ function SeanceActiveInner() {
         .filter((e) => e.poidsUtilise_kg !== undefined)
         .map((e) => definirPoidsExercice(e.nom, e.poidsUtilise_kg as number))
     )
+    return true
   }
 
   async function definirDifficulte(iEx: number, difficulte: Difficulte) {
