@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { ResponsiveContainer, LineChart, Line, XAxis, YAxis, Tooltip, CartesianGrid } from 'recharts'
 import { useAppData } from '../context/AppDataContext'
-import { SEANCES_TEMPLATES, SEANCES_TEMPLATES_PLANIFIEES, PLANNING_SEMAINE } from '../data/defaults'
+import { SEANCES_TEMPLATES, SEANCES_TEMPLATES_PLANIFIEES, PLANNING_SEMAINE, NB_SEANCES_PAR_SEMAINE } from '../data/defaults'
 import { dateDuJourISO, debutSemaineISO, formatDateCourt, formatDateLong, genererId, joursEntre } from '../utils/date'
 import { EtatVide } from '../components/ui'
 import { seanceEstReussie } from '../utils/seance'
@@ -156,7 +156,7 @@ export default function Entrainement() {
       <div className="app-header">
         <div className="eyebrow">Entraînement</div>
         <h1>Tes séances</h1>
-        <p className="muted">3 séances par semaine, exercice par exercice (pas en circuit).</p>
+        <p className="muted">{NB_SEANCES_PAR_SEMAINE} séances par semaine.</p>
       </div>
 
       <div className="screen" style={{ paddingTop: 0 }}>
