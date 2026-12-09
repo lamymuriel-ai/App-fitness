@@ -274,7 +274,7 @@ export default function Dashboard() {
               🔥 {streakSemaines} semaine{streakSemaines > 1 ? 's' : ''} d'affilée à l'objectif !
             </p>
           )}
-          <div style={{ display: 'flex', gap: 12 }}>
+          <div style={{ display: 'flex', flexWrap: 'wrap', rowGap: 6, columnGap: 12 }}>
             {seancesCetteSemaine.map(({ cle, label, faite }) => (
               <div
                 key={cle}
